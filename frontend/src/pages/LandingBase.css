@@ -1,0 +1,86 @@
+/* ============================================
+   Landing Page — CSS 基础变量 & 通用样式
+   ============================================ */
+
+:root {
+  --lp-primary: #3050FF;
+  --lp-primary-hover: #4B6BFF;
+  --lp-primary-dark: #1A3AD8;
+  --lp-primary-light: #EEF2FF;
+  --lp-primary-glow: rgba(48, 80, 255, 0.3);
+
+  --lp-bg: #FFFFFF;
+  --lp-bg-section: #F8FAFC;
+  --lp-bg-card: #FFFFFF;
+  --lp-bg-hero: #0A0E1A;
+
+  --lp-text: #0F172A;
+  --lp-text-secondary: #64748B;
+  --lp-text-tertiary: #94A3B8;
+  --lp-text-white: #FFFFFF;
+
+  --lp-border: #E2E8F0;
+  --lp-border-light: rgba(255, 255, 255, 0.08);
+
+  --lp-gradient: linear-gradient(135deg, #3050FF, #4B6BFF);
+  --lp-gradient-accent: linear-gradient(135deg, #3050FF, #6366F1);
+}
+
+.landing-page {
+  background: var(--lp-bg);
+  color: var(--lp-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* 通用 Section 样式 */
+.landing-section {
+  padding: 96px 48px;
+}
+
+.landing-section-alt {
+  background: var(--lp-bg-section);
+}
+
+.landing-section-header {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 60px;
+}
+
+.landing-section-label {
+  font-size: 13px;
+  color: var(--lp-primary);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.landing-section-title {
+  font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+  font-weight: 700;
+  margin: 0 0 16px;
+  color: var(--lp-text);
+  letter-spacing: -0.3px;
+}
+
+.landing-section-desc {
+  font-size: 1rem;
+  color: var(--lp-text-secondary);
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* 滚动渐入动画 */
+.landing-fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.landing-fade-in.landing-visible {
+  opacity: 1;
+  transform: translateY(0);
+}

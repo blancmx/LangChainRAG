@@ -1,0 +1,249 @@
+/* ============================================
+   特性区域、工作原理、使用场景、技术栈
+   ============================================ */
+
+/* ---------- 特性区域 ---------- */
+.landing-features-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+@media (max-width: 960px) {
+  .landing-features-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .landing-features-grid { grid-template-columns: 1fr; }
+}
+
+.landing-feature-card {
+  padding: 32px 28px;
+  border-radius: 16px;
+  background: var(--lp-bg-card);
+  border: 1px solid var(--lp-border);
+  transition: all 0.3s ease;
+  cursor: default;
+}
+
+.landing-feature-card:hover {
+  border-color: var(--lp-primary);
+  box-shadow: 0 8px 32px rgba(48, 80, 255, 0.08);
+  transform: translateY(-4px);
+}
+
+.landing-feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 20px;
+  background: var(--lp-primary-light);
+  border: 1px solid rgba(48, 80, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.landing-feature-card:hover .landing-feature-icon {
+  background: rgba(48, 80, 255, 0.12);
+  border-color: rgba(48, 80, 255, 0.2);
+}
+
+.landing-feature-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--lp-text);
+}
+
+.landing-feature-desc {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--lp-text-secondary);
+  margin: 0 0 16px;
+}
+
+.landing-feature-highlight {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lp-primary);
+  background: var(--lp-primary-light);
+  padding: 4px 12px;
+  border-radius: 6px;
+  letter-spacing: 0.3px;
+}
+
+/* ---------- 工作原理 ---------- */
+.landing-steps {
+  max-width: 960px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  position: relative;
+}
+
+.landing-steps::before {
+  content: '';
+  position: absolute;
+  top: 52px;
+  left: calc(16.67% + 24px);
+  right: calc(16.67% + 24px);
+  height: 2px;
+  background: linear-gradient(90deg, var(--lp-border), var(--lp-primary) 50%, var(--lp-border));
+  opacity: 0.5;
+}
+
+@media (max-width: 768px) {
+  .landing-steps {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .landing-steps::before { display: none; }
+}
+
+.landing-step-card {
+  text-align: center;
+  padding: 0 16px;
+  position: relative;
+}
+
+.landing-step-number {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--lp-primary);
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+}
+
+.landing-step-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin: 0 auto 20px;
+  background: var(--lp-primary-light);
+  border: 2px solid rgba(48, 80, 255, 0.15);
+  position: relative;
+  z-index: 1;
+}
+
+.landing-step-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--lp-text);
+}
+
+.landing-step-desc {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--lp-text-secondary);
+  margin: 0;
+}
+
+/* ---------- 使用场景 ---------- */
+.landing-usecases-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+@media (max-width: 860px) {
+  .landing-usecases-grid { grid-template-columns: 1fr; }
+}
+
+.landing-usecase-card {
+  padding: 36px 28px;
+  border-radius: 16px;
+  background: var(--lp-bg-card);
+  border: 1px solid var(--lp-border);
+  transition: all 0.3s ease;
+}
+
+.landing-usecase-card:hover {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+  border-color: var(--lp-border);
+  transform: translateY(-2px);
+}
+
+.landing-usecase-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 20px;
+  background: var(--lp-primary-light);
+  border: 1px solid rgba(48, 80, 255, 0.1);
+}
+
+.landing-usecase-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--lp-text);
+}
+
+.landing-usecase-desc {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--lp-text-secondary);
+  margin: 0 0 20px;
+}
+
+.landing-usecase-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.landing-usecase-tag {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lp-text-secondary);
+  background: var(--lp-bg-section);
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--lp-border);
+}
+
+/* ---------- 技术栈 ---------- */
+.landing-tech-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.landing-tech-badge {
+  padding: 12px 28px;
+  border-radius: 12px;
+  background: var(--lp-bg-card);
+  border: 1px solid var(--lp-border);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lp-text);
+  transition: all 0.2s ease;
+  cursor: default;
+}
+
+.landing-tech-badge:hover {
+  border-color: var(--lp-primary);
+  color: var(--lp-primary);
+  box-shadow: 0 4px 16px rgba(48, 80, 255, 0.08);
+}
