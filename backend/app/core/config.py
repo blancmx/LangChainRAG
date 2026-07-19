@@ -40,7 +40,6 @@ class Settings(BaseSettings):
     chunk_size: int = 500
     chunk_overlap: int = 50
     top_k: int = 5
-    retriever_top_k: int = 3
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 

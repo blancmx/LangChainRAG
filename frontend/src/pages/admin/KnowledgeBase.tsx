@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Layout, Typography, Button, Table, Upload, Space, Statistic, Card, Row, Col,
-  message, Popconfirm, Tag, Modal,
+  App, Popconfirm, Tag, Modal,
 } from 'antd';
 import {
   UploadOutlined, DeleteOutlined, ReloadOutlined, ArrowLeftOutlined,
@@ -26,6 +26,7 @@ export default function KnowledgeBase() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [reloading, setReloading] = useState(false);
+  const { message } = App.useApp();
 
   const loadData = async () => {
     setLoading(true);

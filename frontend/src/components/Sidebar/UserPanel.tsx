@@ -1,55 +1,55 @@
-/** 用户面板 - 头像 + 操作菜单 */
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Avatar, Dropdown, Modal, Form, Input, message, Typography, Space, Button } from 'antd';
+/** 侧边栏用户面板 — 头像可点击退出登录 */
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Typography, Space, Dropdown, Modal } from 'antd';
 import {
-  UserOutlined, LogoutOutlined, KeyOutlined, SettingOutlined,
+  RightOutlined,
+  IdcardOutlined,
+  LogoutOutlined,
 } from '@ant-design/icons';
 import { useAuthStore } from '../../store/authStore';
-import * as authApi from '../../api/auth';
 
 const { Text } = Typography;
+
+/** 从 avatar_url JSON 解析头像配置 */
+function parseAvatar(avatarUrl?: string): { color: string; icon: string } {
+  if (!avatarUrl) return { color: '#3050FF', icon: '💡' };
+  try {
+    return JSON.parse(avatarUrl);
+  } catch {
+    return { color: '#3050FF', icon: '💡' };
+  }
+}
 
 export default function UserPanel() {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
-  const [pwdOpen, setPwdOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [form] = Form.useForm();
+  const location = useLocation();
+
+  const avatar = parseAvatar(user?.avatar_url);
+  const displayName = user?.nickname || user?.username || '用户';
+  const isProfilePage = location.pathname === '/profile';
 
   const handleLogout = () => {
-    logout();
-    navigate('/login');
+    Modal.confirm({
+      title: '确认退出登录？',
+      content: '退出后需要重新登录',
+      okText: '退出',
+      cancelText: '取消',
+      okButtonProps: { danger: true },
+      onOk: () => {
+        logout();
+        navigate('/');
+      },
+    });
   };
 
-  const handleChangePassword = async (values: { old_password: string; new_password: string }) => {
-    setLoading(true);
-    try {
-      await authApi.changePassword(values.old_password, values.new_password);
-      message.success('密码修改成功，请重新登录');
-      setPwdOpen(false);
-      logout();
-      navigate('/login');
-    } catch (err: any) {
-      message.error(err.response?.data?.detail || '修改失败');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const items = [
+  const avatarMenuItems = [
     {
-      key: 'password',
-      icon: <KeyOutlined />,
-      label: '修改密码',
-      onClick: () => setPwdOpen(true),
+      key: 'profile',
+      icon: <IdcardOutlined />,
+      label: '个人中心',
+      onClick: () => navigate('/profile'),
     },
-    ...(user?.role === 'admin' ? [{
-      key: 'admin',
-      icon: <SettingOutlined />,
-      label: '知识库管理',
-      onClick: () => navigate('/admin/kb'),
-    }] : []),
     { type: 'divider' as const },
     {
       key: 'logout',
@@ -62,68 +62,106 @@ export default function UserPanel() {
 
   return (
     <>
-      <div style={{ padding: '16px 12px', borderBottom: '1px solid #f0f0f0' }}>
-        <Dropdown menu={{ items }} trigger={['click']} placement="bottomLeft">
-          <Space style={{ cursor: 'pointer', width: '100%', justifyContent: 'space-between' }}>
-            <Space>
-              <Avatar icon={<UserOutlined />} style={{ background: '#1677ff' }} />
-              <Text strong>{user?.username}</Text>
+      {/* ─── 用户信息头 ─── */}
+      <div style={{
+        padding: '14px 14px 8px',
+        borderBottom: '1px solid var(--sidebar-border)',
+        background: 'var(--sidebar-header-bg)',
+      }}>
+        <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+          <Dropdown menu={{ items: avatarMenuItems }} placement="bottomLeft" trigger={['click']}>
+            <Space style={{ cursor: 'pointer' }}>
+              <div style={{
+                width: 40,
+                height: 40,
+                borderRadius: 12,
+                background: `linear-gradient(135deg, ${avatar.color}, ${avatar.color}dd)`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 20,
+                boxShadow: `0 2px 8px ${avatar.color}44`,
+                flexShrink: 0,
+                transition: 'transform 0.2s',
+              }}
+                onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.08)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
+              >
+                {avatar.icon}
+              </div>
+              <div style={{ lineHeight: 1.3 }}>
+                <Text strong style={{ color: 'var(--sidebar-text)', fontSize: 14, display: 'block' }}>
+                  {displayName}
+                </Text>
+                {user?.bio && (
+                  <Text style={{ color: 'var(--sidebar-muted)', fontSize: 11, display: 'block', maxWidth: 140 }} ellipsis>
+                    {user.bio}
+                  </Text>
+                )}
+              </div>
             </Space>
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              {user?.role === 'admin' ? '管理员' : '用户'}
-            </Text>
-          </Space>
-        </Dropdown>
+          </Dropdown>
+          <div style={{
+            padding: '2px 8px',
+            borderRadius: 6,
+            background: user?.role === 'admin' ? '#3050FF10' : 'var(--sidebar-icon-bg)',
+            fontSize: 11,
+            color: user?.role === 'admin' ? '#3050FF' : 'var(--sidebar-muted)',
+            fontWeight: 500,
+          }}>
+            {user?.role === 'admin' ? '管理员' : '用户'}
+          </div>
+        </Space>
       </div>
 
-      <Modal
-        title="修改密码"
-        open={pwdOpen}
-        onCancel={() => setPwdOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Form form={form} layout="vertical" onFinish={handleChangePassword}>
-          <Form.Item
-            name="old_password"
-            label="原密码"
-            rules={[{ required: true, message: '请输入原密码' }]}
-          >
-            <Input.Password />
-          </Form.Item>
-          <Form.Item
-            name="new_password"
-            label="新密码"
-            rules={[
-              { required: true, message: '请输入新密码' },
-              { min: 6, message: '至少 6 个字符' },
-            ]}
-          >
-            <Input.Password />
-          </Form.Item>
-          <Form.Item
-            name="confirm"
-            label="确认新密码"
-            dependencies={['new_password']}
-            rules={[
-              { required: true, message: '请确认新密码' },
-              ({ getFieldValue }) => ({
-                validator(_, value) {
-                  if (!value || getFieldValue('new_password') === value) return Promise.resolve();
-                  return Promise.reject(new Error('两次密码不一致'));
-                },
-              }),
-            ]}
-          >
-            <Input.Password />
-          </Form.Item>
-          <Form.Item>
-            <Button type="primary" htmlType="submit" loading={loading} block>
-              确认修改
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
+      {/* ─── 个人中心入口 ─── */}
+      <div style={{ padding: '8px 10px 4px' }}>
+        <div
+          onClick={() => navigate('/profile')}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '9px 14px',
+            borderRadius: 10,
+            cursor: 'pointer',
+            transition: 'all 0.15s',
+            color: 'var(--sidebar-text)',
+            background: isProfilePage ? 'var(--sidebar-hover)' : 'transparent',
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--sidebar-hover)'; }}
+          onMouseLeave={(e) => {
+            if (!isProfilePage) e.currentTarget.style.background = 'transparent';
+          }}
+        >
+          <Space size={10}>
+            <span style={{
+              width: 30,
+              height: 30,
+              borderRadius: 8,
+              background: isProfilePage
+                ? 'linear-gradient(135deg, #3050FF, #4B6BFF)'
+                : 'var(--sidebar-icon-bg)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 14,
+              color: isProfilePage ? '#fff' : 'var(--sidebar-icon-color)',
+              flexShrink: 0,
+            }}>
+              <IdcardOutlined />
+            </span>
+            <Text style={{
+              fontSize: 13,
+              fontWeight: 500,
+              color: isProfilePage ? '#3050FF' : 'var(--sidebar-text)',
+            }}>
+              个人中心
+            </Text>
+          </Space>
+          <RightOutlined style={{ fontSize: 11, color: 'var(--sidebar-muted)' }} />
+        </div>
+      </div>
     </>
   );
 }

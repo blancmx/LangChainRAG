@@ -1,5 +1,5 @@
-/** 聊天输入框 */
-import { useState } from 'react';
+/** 聊天输入框 — 蓝白主题 */
+import { useState, useRef, useEffect } from 'react';
 import { Input, Button } from 'antd';
 import { SendOutlined } from '@ant-design/icons';
 
@@ -11,9 +11,19 @@ interface ChatInputProps {
   placeholder?: string;
 }
 
+const BLUE = '#3050FF';
+
 export default function ChatInput({ onSend, disabled, placeholder }: ChatInputProps) {
   const [value, setValue] = useState('');
   const [focused, setFocused] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // 自动聚焦（对话切换时）
+  useEffect(() => {
+    if (!disabled) {
+      setTimeout(() => textareaRef.current?.focus(), 100);
+    }
+  }, [disabled]);
 
   const handleSend = () => {
     const text = value.trim();
@@ -29,40 +39,71 @@ export default function ChatInput({ onSend, disabled, placeholder }: ChatInputPr
     }
   };
 
+  // 点击容器 → 聚焦 TextArea
+  const handleContainerClick = () => {
+    if (!disabled) {
+      textareaRef.current?.focus();
+    }
+  };
+
   return (
     <div style={{
-      padding: '12px 24px 24px',
-      borderTop: focused ? 'none' : '1px solid #f0f0f0',
+      padding: '16px 24px 24px',
+      background: 'var(--content-bg, #FFFFFF)',
+      borderTop: '1px solid var(--msg-border, #F1F5F9)',
     }}>
-      <div style={{
-        display: 'flex',
-        gap: 8,
-        alignItems: 'flex-end',
-        border: focused ? '2px solid #1677ff' : '1px solid #d9d9d9',
-        borderRadius: 12,
-        padding: '8px 12px',
-        background: '#fff',
-        transition: 'all 0.2s',
-        boxShadow: focused ? '0 0 0 3px rgba(22,119,255,0.1)' : 'none',
-      }}>
+      <div
+        onClick={handleContainerClick}
+        style={{
+          display: 'flex',
+          gap: 10,
+          alignItems: 'flex-end',
+          border: focused ? `2px solid ${BLUE}` : '1px solid #E2E8F0',
+          borderRadius: 14,
+          padding: '10px 14px',
+          background: disabled ? '#F1F5F9' : '#F8FAFC',
+          transition: 'all 0.2s',
+          boxShadow: focused
+            ? `0 0 0 4px rgba(48, 80, 255, 0.08)`
+            : '0 1px 2px rgba(0,0,0,0.02)',
+          cursor: disabled ? 'not-allowed' : 'text',
+          opacity: disabled ? 0.6 : 1,
+        }}
+      >
         <TextArea
+          ref={textareaRef}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          placeholder={placeholder || '输入您的问题，Enter 发送，Shift+Enter 换行...'}
+          placeholder={disabled ? 'AI 正在回答中...' : (placeholder || '输入您的问题，Enter 发送，Shift+Enter 换行...')}
           autoSize={{ minRows: 1, maxRows: 6 }}
-          variant="borderless"
           disabled={disabled}
-          style={{ fontSize: 14, resize: 'none' }}
+          style={{
+            fontSize: 14,
+            resize: 'none',
+            color: disabled ? '#94A3B8' : '#0F172A',
+            background: 'transparent',
+          }}
         />
         <Button
           type="primary"
           icon={<SendOutlined />}
           onClick={handleSend}
           disabled={disabled || !value.trim()}
-          style={{ flexShrink: 0 }}
+          style={{
+            flexShrink: 0,
+            width: 38,
+            height: 38,
+            borderRadius: 10,
+            background: !value.trim() ? '#E2E8F0' : `linear-gradient(135deg, ${BLUE}, #4B6BFF)`,
+            border: 'none',
+            boxShadow: value.trim() ? `0 2px 8px rgba(48, 80, 255, 0.3)` : 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
         />
       </div>
     </div>

@@ -1,5 +1,5 @@
-/** 引用来源卡片 */
-import { Card, Progress, Typography, Space } from 'antd';
+/** 引用来源卡片 — 蓝白主题 */
+import { Card, Typography, Space, Progress } from 'antd';
 import { FileTextOutlined } from '@ant-design/icons';
 import type { SourceItem } from '../../types';
 
@@ -13,33 +13,76 @@ export default function SourceCard({ sources }: SourceCardProps) {
   if (!sources || sources.length === 0) return null;
 
   return (
-    <div style={{ marginTop: 12 }}>
-      <Text type="secondary" style={{ fontSize: 12, marginBottom: 8, display: 'block' }}>
-        📚 参考来源
-      </Text>
-      <Space direction="vertical" style={{ width: '100%' }} size={4}>
+    <div style={{ marginTop: 14 }}>
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
+        marginBottom: 8,
+      }}>
+        <div style={{
+          width: 4, height: 14,
+          borderRadius: 2,
+          background: 'linear-gradient(180deg, #3050FF, #4B6BFF)',
+        }} />
+        <Text style={{ fontSize: 12, color: '#64748B', fontWeight: 600 }}>
+          参考来源
+        </Text>
+      </div>
+      <Space direction="vertical" style={{ width: '100%' }} size={6}>
         {sources.map((source, i) => (
           <Card
             key={i}
             size="small"
-            style={{ background: '#fafafa', borderRadius: 6, border: '1px solid #f0f0f0' }}
-            bodyStyle={{ padding: '8px 12px' }}
+            styles={{
+              body: { padding: '10px 14px' },
+            }}
+            style={{
+              background: '#F8FAFC',
+              borderRadius: 10,
+              border: '1px solid #E2E8F0',
+            }}
           >
-            <Space direction="vertical" size={2} style={{ width: '100%' }}>
+            <Space direction="vertical" size={4} style={{ width: '100%' }}>
               <Space>
-                <FileTextOutlined style={{ color: '#1677ff' }} />
-                <Text strong style={{ fontSize: 12 }}>{source.doc_name}</Text>
+                <div style={{
+                  width: 24,
+                  height: 24,
+                  borderRadius: 6,
+                  background: '#EEF2FF',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                  <FileTextOutlined style={{ color: '#3050FF', fontSize: 12 }} />
+                </div>
+                <Text strong style={{ fontSize: 12, color: '#0F172A' }}>
+                  {source.doc_name}
+                </Text>
               </Space>
-              <Text type="secondary" style={{ fontSize: 12 }} ellipsis>
+              <div style={{
+                fontSize: 12,
+                color: '#64748B',
+                lineHeight: 1.6,
+                paddingLeft: 30,
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}>
                 {source.content}
-              </Text>
-              <Progress
-                percent={Math.round((source.score || 0) * 100)}
-                size="small"
-                format={(p) => `相关度 ${p}%`}
-                strokeColor={source.score > 0.7 ? '#52c41a' : source.score > 0.4 ? '#faad14' : '#ff4d4f'}
-                style={{ margin: 0 }}
-              />
+              </div>
+              <div style={{ paddingLeft: 30 }}>
+                <Progress
+                  percent={Math.round((source.score || 0) * 100)}
+                  size="small"
+                  format={(p) => `相关度 ${p}%`}
+                  strokeColor={source.score > 0.7 ? '#10B981' : source.score > 0.4 ? '#F59E0B' : '#EF4444'}
+                  trailColor="#E2E8F0"
+                  style={{ margin: 0 }}
+                />
+              </div>
             </Space>
           </Card>
         ))}

@@ -1,0 +1,223 @@
+/* ============================================
+   Auth Modal — 登录/注册弹窗样式
+   ============================================ */
+
+/* 装饰光球动画 */
+@keyframes authOrbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+  33% { transform: translate(8px, -12px) scale(1.1); opacity: 0.6; }
+  66% { transform: translate(-6px, 8px) scale(0.9); opacity: 0.3; }
+}
+
+@keyframes authOrbFloat2 {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+  33% { transform: translate(-10px, 6px) scale(1.15); opacity: 0.5; }
+  66% { transform: translate(8px, -10px) scale(0.85); opacity: 0.2; }
+}
+
+.auth-modal-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(40px);
+  z-index: 0;
+}
+
+.auth-modal-orb--1 {
+  width: 180px;
+  height: 180px;
+  background: rgba(48, 80, 255, 0.12);
+  top: -60px;
+  right: -40px;
+  animation: authOrbFloat 8s ease-in-out infinite;
+}
+
+.auth-modal-orb--2 {
+  width: 140px;
+  height: 140px;
+  background: rgba(99, 102, 241, 0.10);
+  bottom: -30px;
+  left: -50px;
+  animation: authOrbFloat2 10s ease-in-out infinite;
+}
+
+/* 品牌图标容器 — 呼吸光晕 */
+.auth-modal-brand {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+}
+
+.auth-modal-brand-glow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(48, 80, 255, 0.2) 0%, transparent 70%);
+  animation: authBrandPulse 3s ease-in-out infinite;
+}
+
+@keyframes authBrandPulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+.auth-modal-brand-icon {
+  position: relative;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #3050FF, #4B6BFF);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(48, 80, 255, 0.3);
+}
+
+/* 表单过渡动画 */
+.auth-form-wrapper {
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-form-enter {
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+}
+
+.auth-form-enter-active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.auth-form-exit {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.auth-form-exit-active {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  transition: all 0.2s ease;
+}
+
+/* 输入框优化 */
+.auth-input {
+  background: #F8FAFC !important;
+  border: 1.5px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+  height: 48px !important;
+  color: #0F172A !important;
+  font-size: 15px !important;
+  transition: all 0.25s ease !important;
+}
+
+.auth-input:hover {
+  border-color: #C7D2FE !important;
+  background: #F1F5F9 !important;
+}
+
+.auth-input:focus,
+.auth-input-focused {
+  border-color: #3050FF !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 3px rgba(48, 80, 255, 0.08) !important;
+}
+
+.auth-input .ant-input-prefix {
+  margin-right: 10px;
+  color: #94A3B8;
+  transition: color 0.25s ease;
+}
+
+.auth-input:hover .ant-input-prefix,
+.auth-input:focus .ant-input-prefix {
+  color: #3050FF;
+}
+
+/* 提交按钮 */
+.auth-submit-btn {
+  height: 48px !important;
+  border-radius: 12px !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  background: linear-gradient(135deg, #3050FF, #4B6BFF) !important;
+  border: none !important;
+  box-shadow: 0 4px 20px rgba(48, 80, 255, 0.35) !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-submit-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #4B6BFF, #6366F1);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-radius: 12px;
+}
+
+.auth-submit-btn:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 8px 28px rgba(48, 80, 255, 0.4) !important;
+}
+
+.auth-submit-btn:hover::before {
+  opacity: 1;
+}
+
+.auth-submit-btn:active {
+  transform: translateY(0) !important;
+  box-shadow: 0 2px 12px rgba(48, 80, 255, 0.3) !important;
+}
+
+.auth-submit-btn > span {
+  position: relative;
+  z-index: 1;
+}
+
+/* 切换链接 */
+.auth-switch-text {
+  color: #94A3B8;
+  font-size: 14px;
+}
+
+.auth-switch-link {
+  padding: 0 !important;
+  font-size: 14px !important;
+  color: #3050FF !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease !important;
+}
+
+.auth-switch-link:hover {
+  color: #4B6BFF !important;
+  text-decoration: underline !important;
+}
+
+/* 表单 label */
+.auth-label {
+  color: #64748B;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  display: block;
+}
+
+/* 顶部装饰条动画 */
+.auth-top-bar {
+  height: 4px;
+  background: linear-gradient(90deg, #3050FF, #4B6BFF, #6366F1, #3050FF);
+  background-size: 300% 100%;
+  animation: authBarShimmer 4s ease-in-out infinite;
+}
+
+@keyframes authBarShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}

@@ -6,19 +6,21 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.core.exceptions import AppException, app_exception_handler
+
 from app.db.session import init_db
 from app.db.init_db import create_admin_user
+from app.db.migrate import run_migration
 from app.utils.helpers import ensure_dir
 
 # Import routers
-from app.api import auth, user, chat, kb
+from app.api import auth, user, chat, kb, system
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """应用生命周期管理"""
     await init_db()
+    await run_migration()
     await create_admin_user()
     ensure_dir(settings.upload_dir)
     ensure_dir(settings.milvus_data_dir)
@@ -49,12 +51,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.add_exception_handler(AppException, app_exception_handler)
 
 app.include_router(auth.router)
 app.include_router(user.router)
 app.include_router(chat.router)
 app.include_router(kb.router)
+app.include_router(system.router)
 
 
 @app.get("/")

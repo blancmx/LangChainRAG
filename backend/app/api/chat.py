@@ -40,28 +40,29 @@ async def list_conversations(
     )
     total = (await db.execute(count_q)).scalar()
 
-    # 列表
+    # 列表 + 消息数（JOIN 子查询，避免 N+1）
+    msg_subq = (
+        select(Message.conversation_id, func.count().label("cnt"))
+        .group_by(Message.conversation_id)
+        .subquery()
+    )
     q = (
-        select(Conversation)
+        select(Conversation, msg_subq.c.cnt)
+        .outerjoin(msg_subq, Conversation.id == msg_subq.c.conversation_id)
         .where(Conversation.user_id == current_user.id)
         .order_by(desc(Conversation.updated_at))
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
     result = await db.execute(q)
-    conversations = result.scalars().all()
+    rows = result.all()
 
-    # 获取每条会话的消息数
     items = []
-    for conv in conversations:
-        msg_count_q = select(func.count()).select_from(Message).where(
-            Message.conversation_id == conv.id
-        )
-        msg_count = (await db.execute(msg_count_q)).scalar()
+    for conv, cnt in rows:
         items.append(ConversationListItem(
             id=conv.id,
             title=conv.title,
-            message_count=msg_count,
+            message_count=cnt or 0,
             created_at=conv.created_at,
             updated_at=conv.updated_at,
         ))
@@ -84,6 +85,7 @@ async def create_conversation(
     conv = Conversation(
         user_id=current_user.id,
         title=data.title or "新对话",
+        notes=data.notes or "",
     )
     db.add(conv)
     await db.commit()
@@ -131,6 +133,8 @@ async def update_conversation(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="会话不存在")
     if data.title is not None:
         conv.title = data.title
+    if data.notes is not None:
+        conv.notes = data.notes
     await db.commit()
     await db.refresh(conv)
     return conv
@@ -269,15 +273,14 @@ async def send_message(
                         full_answer += payload["content"]
                     elif payload["type"] == "sources":
                         sources_data = payload["sources"]
+                    elif payload["type"] == "done":
+                        # 保存 AI 回答到数据库
+                        await save_message(
+                            conv_id, "assistant", full_answer,
+                            sources=sources_data, db=db,
+                        )
             except (json.JSONDecodeError, KeyError):
                 pass
-
-            if '"type": "done"' in event:
-                # 保存 AI 回答到数据库
-                await save_message(
-                    conv_id, "assistant", full_answer,
-                    sources=sources_data, db=db,
-                )
 
     return StreamingResponse(
         event_stream(),

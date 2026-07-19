@@ -1,0 +1,116 @@
+/* ─── AnimatedList ─── */
+.animated-list-container {
+  position: relative;
+  width: 100%;
+}
+
+.animated-list-scroll {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 8px 4px;
+}
+
+.animated-list-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.animated-list-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.animated-list-scroll::-webkit-scrollbar-thumb {
+  background: var(--sidebar-border, #E2E8F0);
+  border-radius: 3px;
+}
+
+.animated-list-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--sidebar-muted, #94A3B8);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ─── Item — 增强悬浮与选中效果 ─── */
+.animated-list-item {
+  padding: 14px 16px;
+  background: var(--sidebar-hover, #F1F5F9);
+  border: 1px solid var(--sidebar-border, #E2E8F0);
+  border-radius: 10px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.animated-list-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(48, 80, 255, 0.03), transparent);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.animated-list-item:hover {
+  border-color: var(--color-primary, #3050FF);
+  box-shadow: 0 4px 16px rgba(48, 80, 255, 0.1);
+  transform: translateX(4px);
+}
+
+.animated-list-item:hover::before {
+  opacity: 1;
+}
+
+.animated-list-item.selected {
+  background: linear-gradient(135deg, rgba(48, 80, 255, 0.08), rgba(48, 80, 255, 0.03));
+  border-color: var(--color-primary, #3050FF);
+  box-shadow: 0 4px 20px rgba(48, 80, 255, 0.15), inset 0 1px 0 rgba(48, 80, 255, 0.05);
+  transform: translateX(4px);
+}
+
+.animated-list-item-text {
+  color: var(--sidebar-text, #0F172A);
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ─── Empty ─── */
+.animated-list-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--sidebar-muted, #94A3B8);
+  font-size: 13px;
+}
+
+/* ─── Gradients ─── */
+.animated-list-top-gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--content-bg, #FFFFFF), transparent);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 2;
+}
+
+.animated-list-bottom-gradient {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: linear-gradient(to top, var(--content-bg, #FFFFFF), transparent);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 2;
+}

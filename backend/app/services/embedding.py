@@ -1,5 +1,6 @@
 """Embedding 模型封装 - 支持 Dashscope (Qwen) API"""
 from typing import List
+import requests
 from langchain_core.embeddings import Embeddings
 from app.core.config import settings
 
@@ -7,13 +8,11 @@ from app.core.config import settings
 class DashscopeEmbeddings(Embeddings):
     """通义千问 Dashscope Embedding 封装"""
     def __init__(self):
-        import requests
         self.api_key = settings.openai_api_key
         self.base_url = settings.openai_api_base.rstrip("/")
         self.model = settings.embedding_model
 
     def _embed(self, texts: List[str]) -> List[List[float]]:
-        import requests
         url = f"{self.base_url}/embeddings"
         headers = {
             "Authorization": f"Bearer {self.api_key}",

@@ -1,9 +1,12 @@
-/** 登录/注册 模态弹窗 — 蓝白主题 */
+/** 登录/注册 模态弹窗 — 优化版：品牌图标 + 动效 + 视觉增强 */
 import { useState } from 'react';
-import { Modal, Form, Input, Button, Typography, message } from 'antd';
+import { Modal, Form, Input, Button, Typography, App } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
+import { motion, AnimatePresence } from 'motion/react';
 import * as authApi from '../../api/auth';
 import { useAuthStore } from '../../store/authStore';
+import BrandIcon from '../Common/BrandIcon';
+import './AuthModal.css';
 
 const { Text } = Typography;
 
@@ -13,37 +16,25 @@ interface AuthModalProps {
   onSuccess: () => void;
 }
 
-const BLUE = '#3050FF';
-
-const inputStyle: React.CSSProperties = {
-  background: '#F8FAFC',
-  border: '1px solid #E2E8F0',
-  borderRadius: 12,
-  height: 48,
-  color: '#0F172A',
-};
-
-const labelStyle: React.CSSProperties = {
-  color: '#64748B',
-  fontSize: 14,
-  marginBottom: 6,
-};
-
 export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
   const [tab, setTab] = useState<'login' | 'register'>('login');
   const [loading, setLoading] = useState(false);
   const setAuth = useAuthStore((s) => s.setAuth);
+  const { message } = App.useApp();
 
+  /** 先存 token → 再 getMe（否则 getMe 不带 Authorization header 会 401） */
   const handleLogin = async (values: { username: string; password: string }) => {
     setLoading(true);
     try {
       const tokenRes = await authApi.login(values.username, values.password);
+      localStorage.setItem('token', tokenRes.access_token);
       const user = await authApi.getMe();
       setAuth(tokenRes.access_token, user);
       message.success('登录成功');
       onClose();
       onSuccess();
     } catch (err: any) {
+      localStorage.removeItem('token');
       message.error(err.response?.data?.detail || '登录失败');
     } finally {
       setLoading(false);
@@ -54,16 +45,22 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
     setLoading(true);
     try {
       const tokenRes = await authApi.register(values.username, values.password);
+      localStorage.setItem('token', tokenRes.access_token);
       const user = await authApi.getMe();
       setAuth(tokenRes.access_token, user);
       message.success('注册成功');
       onClose();
       onSuccess();
     } catch (err: any) {
+      localStorage.removeItem('token');
       message.error(err.response?.data?.detail || '注册失败');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSwitchTab = (newTab: 'login' | 'register') => {
+    if (newTab !== tab) setTab(newTab);
   };
 
   return (
@@ -82,6 +79,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
           boxShadow: '0 32px 80px rgba(0,0,0,0.12)',
           padding: 0,
           overflow: 'hidden',
+          position: 'relative',
         },
         mask: {
           background: 'rgba(15, 23, 42, 0.5)',
@@ -89,209 +87,193 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
         },
       }}
     >
-      {/* 顶部蓝色装饰条 */}
-      <div style={{
-        height: 4,
-        background: 'linear-gradient(90deg, #3050FF, #4B6BFF, #6366F1)',
-      }} />
+      {/* 装饰光球 */}
+      <div className="auth-modal-orb auth-modal-orb--1" />
+      <div className="auth-modal-orb auth-modal-orb--2" />
 
-      <div style={{ padding: '32px 32px 28px' }}>
-        {/* 图标 + 标题 */}
-        <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <div style={{
-            width: 52,
-            height: 52,
-            borderRadius: 16,
-            background: 'linear-gradient(135deg, #3050FF, #4B6BFF)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 24,
-            margin: '0 auto 16px',
-            boxShadow: '0 4px 16px rgba(48, 80, 255, 0.3)',
-          }}>
-            💡
+      {/* 顶部渐变装饰条 */}
+      <div className="auth-top-bar" />
+
+      <div style={{ padding: '32px 32px 28px', position: 'relative', zIndex: 1 }}>
+        {/* 品牌图标 + 标题 */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          style={{ textAlign: 'center', marginBottom: 24 }}
+        >
+          <div className="auth-modal-brand">
+            <div className="auth-modal-brand-glow" />
+            <div className="auth-modal-brand-icon">
+              <BrandIcon size={24} dark />
+            </div>
           </div>
-          <Text style={{ color: '#64748B', fontSize: 13, letterSpacing: '2px', textTransform: 'uppercase' as const }}>
+          <Text style={{ color: '#64748B', fontSize: 12, letterSpacing: '2px', textTransform: 'uppercase' }}>
             {tab === 'login' ? '欢迎回来' : '加入我们'}
           </Text>
-        </div>
+        </motion.div>
 
-        {/* Tab 切换 */}
-        <div style={{
-          display: 'flex',
-          gap: 4,
-          background: '#F1F5F9',
-          borderRadius: 12,
-          padding: 4,
-          marginBottom: 28,
-        }}>
-          <button
-            onClick={() => setTab('login')}
-            style={{
-              flex: 1,
-              padding: '10px 0',
-              borderRadius: 10,
-              border: 'none',
-              cursor: 'pointer',
-              fontSize: 15,
-              fontWeight: 600,
-              background: tab === 'login' ? BLUE : 'transparent',
-              color: tab === 'login' ? '#fff' : '#64748B',
-              transition: 'all 0.2s',
-            }}
-          >
-            登录
-          </button>
-          <button
-            onClick={() => setTab('register')}
-            style={{
-              flex: 1,
-              padding: '10px 0',
-              borderRadius: 10,
-              border: 'none',
-              cursor: 'pointer',
-              fontSize: 15,
-              fontWeight: 600,
-              background: tab === 'register' ? BLUE : 'transparent',
-              color: tab === 'register' ? '#fff' : '#64748B',
-              transition: 'all 0.2s',
-            }}
-          >
-            注册
-          </button>
-        </div>
-
-        {/* 登录表单 */}
-        {tab === 'login' && (
-          <Form onFinish={handleLogin} layout="vertical" size="large">
-            <Form.Item
-              name="username"
-              rules={[{ required: true, message: '请输入用户名' }]}
-              label={<span style={labelStyle}>用户名</span>}
-              style={{ marginBottom: 20 }}
-            >
-              <Input
-                prefix={<UserOutlined style={{ color: '#94A3B8' }} />}
-                placeholder="输入用户名"
-                style={inputStyle}
-              />
-            </Form.Item>
-            <Form.Item
-              name="password"
-              rules={[{ required: true, message: '请输入密码' }]}
-              label={<span style={labelStyle}>密码</span>}
-              style={{ marginBottom: 28 }}
-            >
-              <Input.Password
-                prefix={<LockOutlined style={{ color: '#94A3B8' }} />}
-                placeholder="输入密码"
-                style={inputStyle}
-              />
-            </Form.Item>
-            <Form.Item style={{ marginBottom: 0 }}>
-              <Button
-                type="primary"
-                htmlType="submit"
-                loading={loading}
-                block
-                style={{
-                  height: 48,
-                  borderRadius: 12,
-                  fontSize: 16,
-                  fontWeight: 600,
-                  background: BLUE,
-                  border: 'none',
-                  boxShadow: '0 4px 20px rgba(48, 80, 255, 0.35)',
-                }}
-              >
-                登录
-              </Button>
-            </Form.Item>
-          </Form>
-        )}
-
-        {/* 注册表单 */}
-        {tab === 'register' && (
-          <Form onFinish={handleRegister} layout="vertical" size="large">
-            <Form.Item
-              name="username"
-              rules={[
-                { required: true, message: '请输入用户名' },
-                { min: 2, message: '用户名至少 2 个字符' },
-              ]}
-              label={<span style={labelStyle}>用户名</span>}
-              style={{ marginBottom: 20 }}
-            >
-              <Input
-                prefix={<UserOutlined style={{ color: '#94A3B8' }} />}
-                placeholder="设置用户名"
-                style={inputStyle}
-              />
-            </Form.Item>
-            <Form.Item
-              name="password"
-              rules={[
-                { required: true, message: '请输入密码' },
-                { min: 6, message: '密码至少 6 个字符' },
-              ]}
-              label={<span style={labelStyle}>密码</span>}
-              style={{ marginBottom: 20 }}
-            >
-              <Input.Password
-                prefix={<LockOutlined style={{ color: '#94A3B8' }} />}
-                placeholder="设置密码"
-                style={inputStyle}
-              />
-            </Form.Item>
-            <Form.Item
-              name="confirm"
-              dependencies={['password']}
-              rules={[
-                { required: true, message: '请确认密码' },
-                ({ getFieldValue }) => ({
-                  validator(_, value) {
-                    if (!value || getFieldValue('password') === value) return Promise.resolve();
-                    return Promise.reject(new Error('两次密码不一致'));
-                  },
-                }),
-              ]}
-              label={<span style={labelStyle}>确认密码</span>}
-              style={{ marginBottom: 28 }}
-            >
-              <Input.Password
-                prefix={<LockOutlined style={{ color: '#94A3B8' }} />}
-                placeholder="再次输入密码"
-                style={inputStyle}
-              />
-            </Form.Item>
-            <Form.Item style={{ marginBottom: 0 }}>
-              <Button
-                type="primary"
-                htmlType="submit"
-                loading={loading}
-                block
-                style={{
-                  height: 48,
-                  borderRadius: 12,
-                  fontSize: 16,
-                  fontWeight: 600,
-                  background: BLUE,
-                  border: 'none',
-                  boxShadow: '0 4px 20px rgba(48, 80, 255, 0.35)',
-                }}
-              >
-                注册
-              </Button>
-            </Form.Item>
-          </Form>
-        )}
-
-        {/* 底部提示 */}
-        <div style={{ textAlign: 'center', marginTop: 20 }}>
-          <Text style={{ color: '#94A3B8', fontSize: 12 }}>
-            管理员: admin / 123456
+        {/* 表单标题 */}
+        <motion.div
+          key={tab}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          style={{ textAlign: 'center', marginBottom: 28 }}
+        >
+          <Text style={{ color: '#0F172A', fontSize: 22, fontWeight: 700 }}>
+            {tab === 'login' ? '登录' : '注册'}
           </Text>
+        </motion.div>
+
+        {/* 表单容器 — AnimatePresence 实现切换动效 */}
+        <div style={{ position: 'relative' }}>
+          <AnimatePresence mode="wait">
+            {tab === 'login' ? (
+              <motion.div
+                key="login-form"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <Form onFinish={handleLogin} layout="vertical" size="large">
+                  <Form.Item
+                    name="username"
+                    rules={[{ required: true, message: '请输入用户名' }]}
+                    label={<span className="auth-label">用户名</span>}
+                    style={{ marginBottom: 20 }}
+                  >
+                    <Input
+                      prefix={<UserOutlined />}
+                      placeholder="输入用户名"
+                      className="auth-input"
+                    />
+                  </Form.Item>
+                  <Form.Item
+                    name="password"
+                    rules={[{ required: true, message: '请输入密码' }]}
+                    label={<span className="auth-label">密码</span>}
+                    style={{ marginBottom: 28 }}
+                  >
+                    <Input.Password
+                      prefix={<LockOutlined />}
+                      placeholder="输入密码"
+                      className="auth-input"
+                    />
+                  </Form.Item>
+                  <Form.Item style={{ marginBottom: 0 }}>
+                    <Button
+                      type="primary"
+                      htmlType="submit"
+                      loading={loading}
+                      block
+                      className="auth-submit-btn"
+                    >
+                      登录
+                    </Button>
+                  </Form.Item>
+                  <div style={{ textAlign: 'center', marginTop: 20 }}>
+                    <span className="auth-switch-text">
+                      还没有账号？{' '}
+                      <Button
+                        type="link"
+                        onClick={() => handleSwitchTab('register')}
+                        className="auth-switch-link"
+                      >
+                        立即注册
+                      </Button>
+                    </span>
+                  </div>
+                </Form>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="register-form"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <Form onFinish={handleRegister} layout="vertical" size="large">
+                  <Form.Item
+                    name="username"
+                    rules={[
+                      { required: true, message: '请输入用户名' },
+                      { min: 2, message: '用户名至少 2 个字符' },
+                    ]}
+                    label={<span className="auth-label">用户名</span>}
+                    style={{ marginBottom: 20 }}
+                  >
+                    <Input
+                      prefix={<UserOutlined />}
+                      placeholder="设置用户名"
+                      className="auth-input"
+                    />
+                  </Form.Item>
+                  <Form.Item
+                    name="password"
+                    rules={[
+                      { required: true, message: '请输入密码' },
+                      { min: 6, message: '密码至少 6 个字符' },
+                    ]}
+                    label={<span className="auth-label">密码</span>}
+                    style={{ marginBottom: 20 }}
+                  >
+                    <Input.Password
+                      prefix={<LockOutlined />}
+                      placeholder="设置密码"
+                      className="auth-input"
+                    />
+                  </Form.Item>
+                  <Form.Item
+                    name="confirm"
+                    dependencies={['password']}
+                    rules={[
+                      { required: true, message: '请确认密码' },
+                      ({ getFieldValue }) => ({
+                        validator(_, value) {
+                          if (!value || getFieldValue('password') === value) return Promise.resolve();
+                          return Promise.reject(new Error('两次密码不一致'));
+                        },
+                      }),
+                    ]}
+                    label={<span className="auth-label">确认密码</span>}
+                    style={{ marginBottom: 28 }}
+                  >
+                    <Input.Password
+                      prefix={<LockOutlined />}
+                      placeholder="再次输入密码"
+                      className="auth-input"
+                    />
+                  </Form.Item>
+                  <Form.Item style={{ marginBottom: 0 }}>
+                    <Button
+                      type="primary"
+                      htmlType="submit"
+                      loading={loading}
+                      block
+                      className="auth-submit-btn"
+                    >
+                      注册
+                    </Button>
+                  </Form.Item>
+                  <div style={{ textAlign: 'center', marginTop: 20 }}>
+                    <span className="auth-switch-text">
+                      已有账号？{' '}
+                      <Button
+                        type="link"
+                        onClick={() => handleSwitchTab('login')}
+                        className="auth-switch-link"
+                      >
+                        返回登录
+                      </Button>
+                    </span>
+                  </div>
+                </Form>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </Modal>

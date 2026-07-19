@@ -23,8 +23,8 @@ export function useChat(): UseChatReturn {
     try {
       const res = await chatApi.getMessages(convId);
       setMessages(res.items);
-    } catch {
-      // ignore
+    } catch (e) {
+      console.warn('加载消息失败', e);
     } finally {
       setLoading(false);
     }

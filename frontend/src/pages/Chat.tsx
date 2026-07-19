@@ -1,7 +1,7 @@
 /** 主问答页面 */
 import { useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { message } from 'antd';
+import { App } from 'antd';
 import MainLayout from '../components/Layout/MainLayout';
 import MessageList from '../components/Chat/MessageList';
 import ChatInput from '../components/Chat/ChatInput';
@@ -13,10 +13,18 @@ export default function Chat() {
   const navigate = useNavigate();
   const { messages, loading, streaming, loadMessages, sendMessage, clearMessages } = useChat();
   const initialized = useRef(false);
+  const skipNextLoad = useRef(false);
+  const { message } = App.useApp();
 
   // 根据路由 id 加载会话
   useEffect(() => {
     if (id) {
+      if (skipNextLoad.current) {
+        // 刚自动创建的会话，跳过加载（sendMessage 已处理本地状态）
+        skipNextLoad.current = false;
+        initialized.current = true;
+        return;
+      }
       initialized.current = true;
       loadMessages(Number(id));
     } else {
@@ -33,8 +41,11 @@ export default function Chat() {
       try {
         const conv = await chatApi.createConversation();
         convId = conv.id;
+        skipNextLoad.current = true;
         navigate(`/chat/${conv.id}`, { replace: true });
         initialized.current = true;
+        // 通知侧栏刷新会话列表
+        window.dispatchEvent(new CustomEvent('conversation-created'));
       } catch {
         message.error('创建会话失败');
         return;
@@ -46,7 +57,7 @@ export default function Chat() {
 
   return (
     <MainLayout>
-      <MessageList messages={messages} loading={loading} streaming={streaming} />
+      <MessageList messages={messages} loading={loading} streaming={streaming} onSend={handleSend} />
       <ChatInput onSend={handleSend} disabled={streaming} />
     </MainLayout>
   );

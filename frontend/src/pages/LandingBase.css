@@ -32,6 +32,14 @@
   min-height: 100vh;
   overflow-x: hidden;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.landing-page input,
+.landing-page textarea {
+  user-select: auto;
+  -webkit-user-select: auto;
 }
 
 /* 通用 Section 样式 */
@@ -83,4 +91,287 @@
 .landing-fade-in.landing-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* ════════════════════════════════════════
+   Typewriter 打字机效果
+   ════════════════════════════════════════ */
+.landing-typewriter {
+  display: inline;
+}
+
+.landing-typewriter-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  background: #6B8AFF;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: typewriterBlink 0.8s step-end infinite;
+}
+
+@keyframes typewriterBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ════════════════════════════════════════
+   Animated Counter 数字动画
+   ════════════════════════════════════════ */
+.landing-stat-number {
+  font-size: 2.8rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--lp-primary);
+  line-height: 1.1;
+}
+
+.landing-stat-number .suffix {
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.landing-stat-label {
+  font-size: 0.9rem;
+  color: var(--lp-text-secondary);
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+/* ════════════════════════════════════════
+   FAQ Accordion
+   ════════════════════════════════════════ */
+.landing-faq-list {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.landing-faq-item {
+  border: 1px solid var(--lp-border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--lp-bg-card);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+.landing-faq-item:hover {
+  border-color: var(--lp-primary);
+  box-shadow: 0 4px 20px rgba(48, 80, 255, 0.06);
+}
+
+.landing-faq-item.active {
+  border-color: var(--lp-primary);
+  box-shadow: 0 4px 24px rgba(48, 80, 255, 0.10);
+}
+
+.landing-faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--lp-text);
+  user-select: none;
+  gap: 16px;
+}
+
+.landing-faq-question .faq-icon {
+  font-size: 1.2rem;
+  color: var(--lp-primary);
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+.landing-faq-item.active .faq-icon {
+  transform: rotate(45deg);
+}
+
+.landing-faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease, padding 0.35s ease;
+  padding: 0 24px;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--lp-text-secondary);
+}
+
+.landing-faq-item.active .landing-faq-answer {
+  max-height: 300px;
+  padding: 0 24px 20px;
+}
+
+/* ════════════════════════════════════════
+   Testimonials 客户评价
+   ════════════════════════════════════════ */
+.landing-testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+@media (max-width: 860px) {
+  .landing-testimonials-grid { grid-template-columns: 1fr; }
+}
+
+.landing-testimonial-card {
+  padding: 32px 28px;
+  border-radius: 16px;
+  background: var(--lp-bg-card);
+  border: 1px solid var(--lp-border);
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.landing-testimonial-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 36px rgba(48, 80, 255, 0.08);
+}
+
+.landing-testimonial-card::before {
+  content: '"';
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  font-size: 4rem;
+  line-height: 1;
+  color: var(--lp-primary);
+  opacity: 0.12;
+  font-family: Georgia, serif;
+}
+
+.landing-testimonial-quote {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--lp-text-secondary);
+  margin: 0 0 20px;
+  font-style: italic;
+}
+
+.landing-testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.landing-testimonial-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lp-primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: var(--lp-primary);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.landing-testimonial-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--lp-text);
+}
+
+.landing-testimonial-role {
+  font-size: 0.8rem;
+  color: var(--lp-text-tertiary);
+}
+
+/* ════════════════════════════════════════
+   Gradient Border Animation for Cards
+   ════════════════════════════════════════ */
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.card-gradient-border {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #3050FF, #4B6BFF, #7C3AED, #3050FF);
+  background-size: 300% 300%;
+  animation: gradientShift 4s ease-in-out infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.card-gradient-border:hover::before {
+  opacity: 1;
+}
+
+/* ════════════════════════════════════════
+   Floating Particles
+   ════════════════════════════════════════ */
+@keyframes particleFloat {
+  0% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--particle-opacity, 0.15);
+  }
+  90% {
+    opacity: var(--particle-opacity, 0.15);
+  }
+  100% {
+    transform: translateY(calc(var(--particle-distance, -200px))) translateX(calc(var(--particle-drift, 30px))) rotate(calc(var(--particle-rotation, 360deg)));
+    opacity: 0;
+  }
+}
+
+.landing-particle {
+  position: absolute;
+  width: var(--particle-size, 4px);
+  height: var(--particle-size, 4px);
+  background: var(--particle-color, rgba(48, 80, 255, 0.3));
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  animation: particleFloat var(--particle-duration, 8s) ease-in-out infinite;
+  animation-delay: var(--particle-delay, 0s);
+  left: var(--particle-x, 50%);
+  top: var(--particle-y, 50%);
+}
+
+/* ════════════════════════════════════════
+   Parallax Mouse Effect Container
+   ════════════════════════════════════════ */
+.landing-parallax-layer {
+  transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1);
+  will-change: transform;
+}
+
+/* ════════════════════════════════════════
+   Scroll Progress Indicator
+   ════════════════════════════════════════ */
+.landing-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #3050FF, #4B6BFF, #7C3AED);
+  z-index: 1000;
+  transition: width 0.1s linear;
 }

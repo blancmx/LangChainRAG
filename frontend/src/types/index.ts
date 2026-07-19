@@ -4,11 +4,15 @@ export interface UserInfo {
   username: string;
   role: string;
   is_active: boolean;
+  nickname?: string;
+  avatar_url?: string;
+  bio?: string;
 }
 
 export interface ConversationItem {
   id: number;
   title: string;
+  notes?: string;
   message_count: number;
   created_at: string;
   updated_at: string;

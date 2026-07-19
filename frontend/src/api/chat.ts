@@ -7,8 +7,11 @@ export async function getConversations(page = 1, pageSize = 20): Promise<Convers
   return res.data;
 }
 
-export async function createConversation(title?: string): Promise<ConversationItem> {
-  const res = await client.post('/conversations', title ? { title } : {});
+export async function createConversation(title?: string, notes?: string): Promise<ConversationItem> {
+  const body: Record<string, string> = {};
+  if (title) body.title = title;
+  if (notes) body.notes = notes;
+  const res = await client.post('/conversations', Object.keys(body).length ? body : {});
   return res.data;
 }
 
@@ -28,13 +31,14 @@ export async function getMessages(convId: number, page = 1, pageSize = 200): Pro
   return res.data;
 }
 
+/** SSE 流式问答—使用 fetch 以获取原生 ReadableStream，但 URL/Token 保持与 Axios client 一致 */
 export async function sendMessage(convId: number, content: string): Promise<Response> {
   const token = localStorage.getItem('token');
-  return fetch(`/api/conversations/${convId}/messages`, {
+  return fetch(`${client.defaults.baseURL}/conversations/${convId}/messages`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify({ content }),
   });

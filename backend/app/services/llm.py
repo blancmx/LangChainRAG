@@ -27,8 +27,4 @@ def get_llm() -> BaseChatModel:
         )
 
 
-def get_llm_stream() -> BaseChatModel:
-    """获取支持流式输出的 LLM 实例"""
-    llm = get_llm()
-    llm.streaming = True
-    return llm
+# get_llm_stream 已移除：get_llm() 已默认启用 streaming，无需独立函数

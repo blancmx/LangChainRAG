@@ -20,18 +20,64 @@
 }
 
 .landing-feature-card {
-  padding: 32px 28px;
   border-radius: 16px;
   background: var(--lp-bg-card);
   border: 1px solid var(--lp-border);
-  transition: all 0.3s ease;
   cursor: default;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  transition: border-color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .landing-feature-card:hover {
   border-color: var(--lp-primary);
-  box-shadow: 0 8px 32px rgba(48, 80, 255, 0.08);
-  transform: translateY(-4px);
+  box-shadow: 0 16px 48px rgba(48, 80, 255, 0.14);
+  transform: translateY(-6px) scale(1.04);
+}
+
+/* 左右滑动的内层容器 */
+.landing-feature-inner {
+  display: flex;
+  width: 200%;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.landing-feature-card:hover .landing-feature-inner {
+  transform: translateX(-50%);
+}
+
+/* 前面板 — 默认可见 */
+.landing-feature-front {
+  width: 50%;
+  flex-shrink: 0;
+  padding: 32px 28px;
+}
+
+/* 右侧详情面板 — 悬停时滑入 */
+.landing-feature-detail-panel {
+  width: 50%;
+  flex-shrink: 0;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.landing-feature-detail-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--lp-primary);
+  margin: 0 0 10px;
+}
+
+.landing-feature-detail-text {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--lp-text-secondary);
+  margin: 0;
 }
 
 .landing-feature-icon {
@@ -45,12 +91,17 @@
   margin-bottom: 20px;
   background: var(--lp-primary-light);
   border: 1px solid rgba(48, 80, 255, 0.1);
-  transition: all 0.3s ease;
+  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .landing-feature-card:hover .landing-feature-icon {
-  background: rgba(48, 80, 255, 0.12);
-  border-color: rgba(48, 80, 255, 0.2);
+  background: linear-gradient(135deg, #3050FF, #4B6BFF);
+  border-color: transparent;
+  transform: scale(1.1);
+}
+
+.landing-feature-card:hover .landing-feature-icon :deep(anticon) {
+  color: #fff;
 }
 
 .landing-feature-title {
@@ -58,13 +109,6 @@
   font-weight: 700;
   margin: 0 0 10px;
   color: var(--lp-text);
-}
-
-.landing-feature-desc {
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--lp-text-secondary);
-  margin: 0 0 16px;
 }
 
 .landing-feature-highlight {
@@ -76,6 +120,12 @@
   padding: 4px 12px;
   border-radius: 6px;
   letter-spacing: 0.3px;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.landing-feature-card:hover .landing-feature-highlight {
+  background: linear-gradient(135deg, #3050FF, #4B6BFF);
+  color: #fff;
 }
 
 /* ---------- 工作原理 ---------- */
@@ -218,6 +268,45 @@
   padding: 4px 12px;
   border-radius: 6px;
   border: 1px solid var(--lp-border);
+}
+
+/* ---------- 统计数据 ---------- */
+.landing-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+@media (max-width: 860px) {
+  .landing-stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .landing-stats-grid { grid-template-columns: 1fr; }
+}
+
+.landing-stat-card {
+  text-align: center;
+  padding: 36px 20px;
+  border-radius: 16px;
+  background: var(--lp-bg-card);
+  border: 1px solid var(--lp-border);
+  transition: all 0.3s ease;
+  cursor: default;
+}
+
+.landing-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 32px rgba(48, 80, 255, 0.08);
+  border-color: var(--lp-primary);
+}
+
+.landing-stat-icon {
+  font-size: 2rem;
+  margin-bottom: 12px;
+  display: block;
 }
 
 /* ---------- 技术栈 ---------- */

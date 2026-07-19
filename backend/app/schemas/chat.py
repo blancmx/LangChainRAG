@@ -6,15 +6,18 @@ from datetime import datetime
 
 class ConversationCreate(BaseModel):
     title: Optional[str] = None
+    notes: Optional[str] = None
 
 
 class ConversationUpdate(BaseModel):
     title: Optional[str] = None
+    notes: Optional[str] = None
 
 
 class ConversationResponse(BaseModel):
     id: int
     title: str
+    notes: str = ""
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
@@ -24,6 +27,7 @@ class ConversationResponse(BaseModel):
 class ConversationListItem(BaseModel):
     id: int
     title: str
+    notes: str = ""
     message_count: int = 0
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None

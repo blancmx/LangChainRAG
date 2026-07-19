@@ -1,0 +1,14 @@
+{
+  "skills": {
+    "unit-test": {
+      "name": "unit-test",
+      "triggers": ["/test", "/ut"],
+      "description": "为目标代码自动生成并执行单元测试，输出总测试报告"
+    },
+    "quality-check": {
+      "name": "quality-check",
+      "triggers": ["/quality-check", "/qc"],
+      "description": "对代码进行质量审查与注释合规检查，生成结构化改进报告"
+    }
+  }
+}

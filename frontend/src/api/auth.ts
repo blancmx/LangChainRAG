@@ -33,3 +33,12 @@ export async function refreshToken(): Promise<TokenResponse> {
   const res = await client.post('/auth/refresh');
   return res.data;
 }
+
+export async function updateProfile(data: {
+  nickname?: string;
+  avatar_url?: string;
+  bio?: string;
+}): Promise<UserInfo> {
+  const res = await client.put('/user/profile', data);
+  return res.data;
+}

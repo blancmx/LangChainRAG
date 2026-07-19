@@ -1,4 +1,5 @@
 """认证相关请求/响应 Schema"""
+from typing import Optional
 from pydantic import BaseModel, Field
 
 
@@ -27,5 +28,14 @@ class UserInfo(BaseModel):
     username: str
     role: str
     is_active: bool
+    nickname: str = ""
+    avatar_url: str = ""
+    bio: str = ""
 
     model_config = {"from_attributes": True}
+
+
+class UserUpdate(BaseModel):
+    nickname: Optional[str] = None
+    avatar_url: Optional[str] = None
+    bio: Optional[str] = None

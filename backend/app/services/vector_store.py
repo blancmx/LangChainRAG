@@ -127,12 +127,12 @@ async def clear_all():
 
 
 def get_total_count() -> int:
-    """获取向量总数"""
+    """获取向量总数（使用大 limit 避免硬编码截断）"""
     client = _get_client()
     result = client.query(
         collection_name=COLLECTION_NAME,
         filter="id >= 0",
         output_fields=["id"],
-        limit=10000,
+        limit=1_000_000,  # 足够覆盖知识库容量上限
     )
     return len(result)

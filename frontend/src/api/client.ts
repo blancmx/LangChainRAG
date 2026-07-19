@@ -1,4 +1,4 @@
-/** Axios 客户端 + JWT 拦截器 */
+/** Axios 客户端 + JWT 拦截器 — 静默处理过期 token */
 import axios from 'axios';
 
 const client = axios.create({
@@ -15,7 +15,7 @@ client.interceptors.request.use((config) => {
   return config;
 });
 
-// 响应拦截器：静默处理 401（不打印到控制台）
+// 响应拦截器：静默处理 401（只在非首页重定向，不打印控制台报错）
 client.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -25,11 +25,11 @@ client.interceptors.response.use(
         localStorage.removeItem('token');
         localStorage.removeItem('user');
       }
-      if (window.location.pathname !== '/login') {
-        window.location.href = '/login';
+      if (window.location.pathname !== '/' && window.location.pathname !== '') {
+        window.location.href = '/';
       }
-      // 返回一个空 resolve，避免浏览器 console 打印 uncaught error
-      return Promise.resolve({ data: null });
+      // 返回一个干净的拒绝，不触发全局空指针
+      return Promise.reject(error);
     }
     return Promise.reject(error);
   }
